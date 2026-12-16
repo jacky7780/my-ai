@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172d40">
+<meta name="description" content="나를 이해하고 일상을 돕는 개인 AI 비서">
+<link rel="manifest" href="manifest.webmanifest">
+<title>MY AI</title>
+<style>
+:root{--navy:#172d40;--blue:#245b86;--bg:#f4f6f8;--card:#fff;--text:#17212b;--muted:#687785;--line:#e3e8ed}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
+header{background:var(--navy);color:white;padding:18px 18px 16px;position:sticky;top:0;z-index:3}
+.brand{font-size:22px;font-weight:750;letter-spacing:.2px}.tag{font-size:12px;color:#d5e1ea;margin-top:3px}
+nav{display:flex;gap:8px;padding:12px;background:white;border-bottom:1px solid var(--line);position:sticky;top:68px;z-index:2;overflow:auto}
+nav button{border:0;border-radius:999px;padding:9px 14px;background:#eef2f5;color:#344554;font-weight:650;white-space:nowrap}
+nav button.active{background:var(--navy);color:white}
+main{max-width:760px;margin:0 auto;padding:16px 14px 110px}
+.panel{display:none}.panel.active{display:block}
+.welcome{background:linear-gradient(135deg,#172d40,#285578);color:white;border-radius:18px;padding:20px;margin-bottom:14px}
+.welcome h1{font-size:22px;margin:0 0 7px}.welcome p{margin:0;color:#d5e1ea;font-size:14px;line-height:1.55}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0}
+h2{font-size:18px;margin:4px 0 12px}h3{font-size:15px;margin:0 0 8px}
+.small{font-size:12px;color:var(--muted);line-height:1.5}
+input,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;background:white;color:var(--text)}
+textarea{resize:vertical;min-height:72px}
+button.primary{border:0;background:var(--blue);color:white;padding:12px 16px;border-radius:12px;font-weight:700}
+button.secondary{border:1px solid var(--line);background:#fff;color:var(--text);padding:10px 13px;border-radius:11px;font-weight:650}
+.row{display:flex;gap:8px;align-items:center}.row>*{min-width:0}.row input{flex:1}
+.chatlog{display:flex;flex-direction:column;gap:10px;min-height:210px;max-height:52vh;overflow:auto;padding:4px 1px}
+.bubble{max-width:88%;padding:11px 13px;border-radius:15px;line-height:1.5;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{align-self:flex-end;background:var(--blue);color:white;border-bottom-right-radius:4px}
+.assistant{align-self:flex-start;background:#eef2f5;color:var(--text);border-bottom-left-radius:4px}
+.notice{background:#fff8e8;border:1px solid #f0dfb7;border-radius:12px;padding:11px;font-size:12px;line-height:1.5;color:#6b5525}
+.item{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.item .body{flex:1;min-width:0}.item.done .body{text-decoration:line-through;color:#87929c}
+.item button{border:0;background:#f0f3f5;border-radius:9px;padding:7px 9px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;border-top:1px solid var(--line);padding:10px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom));z-index:4}
+.bottominner{max-width:760px;margin:auto;display:flex;gap:8px}.bottominner input{flex:1}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+</style>
+</head>
+<body>
+<header><div class="brand">✦ MY AI</div><div class="tag">나를 이해하고 일상을 돕는 개인 비서</div></header>
+<nav>
+<button class="active" data-tab="home">홈</button>
+<button data-tab="chat">AI 대화</button>
+<button data-tab="tasks">할 일</button>
+<button data-tab="memory">기억</button>
+<button data-tab="settings">설정</button>
+</nav>
+<main>
+<section id="home" class="panel active">
+ <div class="welcome"><h1>좋은 하루야!</h1><p>MY AI 첫 버전이 준비됐어.<br>메모와 할 일을 정리하고, 나만의 비서로 발전시켜 보자.</p></div>
+ <div class="notice">현재는 초기 데모 버전이야. AI 답변 연결 전이라 대화 내용은 이 기기에 저장되며, 실제 AI 추론·클라우드 동기화·푸시 알림은 아직 연결되지 않았어.</div>
+ <div class="card"><h2>오늘의 요약</h2><div id="summary" class="small">등록된 할 일과 기억이 여기에 표시돼.</div></div>
+ <div class="card"><h2>빠른 시작</h2><div class="row"><button class="primary" onclick="showTab('chat')">AI와 대화하기</button><button class="secondary" onclick="showTab('tasks')">할 일 추가</button></div></div>
+</section>
+<section id="chat" class="panel">
+ <div class="card">
+  <h2>AI 대화</h2>
+  <div class="notice">대화 화면 시제품이야. 아직 실제 AI 모델과 연결되지 않았어. 아래 메시지는 이 기기에만 저장돼.</div>
+  <div id="chatlog" class="chatlog"></div>
+ </div>
+</section>
+<section id="tasks" class="panel">
+ <div class="card"><h2>할 일 관리</h2><div class="row"><input id="taskInput" placeholder="예: 내일 일정 확인하기"><button class="primary" id="addTask">추가</button></div><div id="taskList"></div></div>
+</section>
+<section id="memory" class="panel">
+ <div class="card"><h2>나의 기억</h2><p class="small">MY AI가 참고할 내용을 직접 기록해 봐. 현재는 이 기기의 브라우저에만 저장돼.</p>
+ <textarea id="memoryInput" placeholder="예: 내가 선호하는 답변 방식, 중요한 생활 습관, 장기 목표"></textarea>
+ <div class="row" style="margin-top:9px"><button class="primary" id="saveMemory">기억 저장</button><button class="secondary" id="clearMemory">전체 삭제</button></div>
+ <div id="memoryList"></div></div>
+</section>
+<section id="settings" class="panel">
+ <div class="card"><h2>설정</h2><h3>앱 이름</h3><p>MY AI</p><h3>기억 방식</h3><p>장기 기억형 (현재 기기 로컬 저장 데모)</p><h3>AI 자율성</h3><p>능동형 (실제 자동 알림은 추후 서버 연결 필요)</p><h3>데이터</h3><p class="small">현재 데이터는 이 브라우저의 저장공간에 보관돼. 브라우저 데이터 삭제 또는 기기 변경 시 사라질 수 있어. 중요한 정보는 별도로 백업해 둬.</p><button class="secondary" id="exportData">내 데이터 백업</button></div>
+</section>
+<footer>MY AI · 초기 프로토타입</footer>
+</main>
+<div class="bottom" id="chatComposer" style="display:none"><div class="bottominner"><input id="chatInput" placeholder="메시지 입력 (데모)"><button class="primary" id="sendChat">전송</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const get=(k,d=[])=>{try{return JSON.parse(localStorage.getItem('myai_'+k))??d}catch{return d}};
+const set=(k,v)=>localStorage.setItem('myai_'+k,JSON.stringify(v));
+function showTab(tab){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===tab));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));$('chatComposer').style.display=tab==='chat'?'block':'none';if(tab==='home')renderSummary()}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function renderTasks(){const tasks=get('tasks');$('taskList').innerHTML='';tasks.forEach((t,i)=>{const d=document.createElement('div');d.className='item'+(t.done?' done':'');const cb=document.createElement('input');cb.type='checkbox';cb.checked=t.done;cb.style.width='20px';cb.addEventListener('change',()=>{tasks[i].done=cb.checked;set('tasks',tasks);renderTasks();renderSummary()});const span=document.createElement('div');span.className='body';span.textContent=t.text;const del=document.createElement('button');del.textContent='삭제';del.addEventListener('click',()=>{tasks.splice(i,1);set('tasks',tasks);renderTasks();renderSummary()});d.append(cb,span,del);$('taskList').append(d)})}
+$('addTask').onclick=()=>{const v=$('taskInput').value.trim();if(!v)return;const a=get('tasks');a.push({text:v,done:false});set('tasks',a);$('taskInput').value='';renderTasks();renderSummary()};
+function renderMemories(){const a=get('memories');$('memoryList').innerHTML='';a.forEach((m,i)=>{const d=document.createElement('div');d.className='item';const s=document.createElement('div');s.className='body';s.textContent=m;const b=document.createElement('button');b.textContent='삭제';b.onclick=()=>{a.splice(i,1);set('memories',a);renderMemories();renderSummary()};d.append(s,b);$('memoryList').append(d)})}
+$('saveMemory').onclick=()=>{const v=$('memoryInput').value.trim();if(!v)return;const a=get('memories');a.unshift(v);set('memories',a);$('memoryInput').value='';renderMemories();renderSummary()};
+$('clearMemory').onclick=()=>{if(confirm('저장된 기억을 모두 삭제할까?')){set('memories',[]);renderMemories();renderSummary()}};
+function renderChat(){const a=get('messages');$('chatlog').innerHTML='';if(!a.length){const d=document.createElement('div');d.className='bubble assistant';d.textContent='안녕! 나는 MY AI의 초기 버전이야. 실제 AI 연결 전까지는 대화 기록 저장 기능을 시험할 수 있어.';$('chatlog').append(d)}a.forEach(m=>{const d=document.createElement('div');d.className='bubble '+m.role;d.textContent=m.text;$('chatlog').append(d)});$('chatlog').scrollTop=$('chatlog').scrollHeight}
+$('sendChat').onclick=()=>{const v=$('chatInput').value.trim();if(!v)return;const a=get('messages');a.push({role:'user',text:v,at:Date.now()});a.push({role:'assistant',text:'메시지를 이 기기에 저장했어. 아직 실제 AI 응답 기능은 연결 전이야. 다음 개발 단계에서 안전한 서버를 통해 AI와 연결할 거야.',at:Date.now()});set('messages',a);$('chatInput').value='';renderChat()};
+$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('sendChat').click()});
+function renderSummary(){const tasks=get('tasks'),mem=get('memories');$('summary').textContent=`할 일 ${tasks.filter(t=>!t.done).length}개 남음 · 저장한 기억 ${mem.length}개`}
+$('exportData').onclick=()=>{const data={tasks:get('tasks'),memories:get('memories'),messages:get('messages'),exportedAt:new Date().toISOString()};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-ai-backup.json';a.click();URL.revokeObjectURL(a.href)};
+renderTasks();renderMemories();renderChat();renderSummary();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>

@@ -1,0 +1,9 @@
+{
+  "name": "MY AI",
+  "short_name": "MY AI",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f8",
+  "theme_color": "#172d40",
+  "icons": []
+}
