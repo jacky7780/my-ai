@@ -126,7 +126,11 @@ $('sendChat').onclick=async()=>{
     const res = await fetch(AI_SERVER_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: composedMessage })
+      body: JSON.stringify({
+  message: v,
+  memories: memories,
+  tasks: pendingTasks
+})
     });
     const data = await res.json();
     const replyText = data.reply || data.error || '응답을 받지 못했어. 잠시 후 다시 시도해 줘.';
